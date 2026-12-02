@@ -4,15 +4,13 @@
 
 Generate Docker, Compose, Kubernetes and other infrastructure configs from a repository, with offline defaults or a model-backed plan.
 
-## 60-second quickstart
+## Quickstart
 
 **Requirements:** Python 3.11+, pip, and a checkout of this repository for the bundled example. No model, API key, Docker daemon, or cluster is needed for offline generation.
 
-Clone the repository, then create a virtual environment and install:
+From the root of your downloaded or cloned checkout, create a virtual environment and install (use your Python 3.11+ executable if `python3` is older):
 
 ```bash
-git clone https://github.com/Maddy824/ai-infra-generator.git
-cd ai-infra-generator
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ./ai-infra
@@ -25,6 +23,8 @@ ai-infra run examples/flask-postgres --offline
 ```
 
 This analyzes the app, builds a validated infrastructure model, and writes Docker, Compose and Kubernetes files next to the app. Open `examples/flask-postgres/docker-compose.yml` or `.ai-infra/plan.md` inside the example directory. Offline planning uses development defaults and does not enable cloud provisioning or CI/CD pipelines.
+
+## What you get
 
 Here is an excerpt of the actual [generated Compose file](examples/flask-postgres/generated/docker-compose.yml):
 
@@ -109,7 +109,7 @@ ai-infra generate /path/to/repo --target all
 | Node.js | `package.json` | Express, Next.js, NestJS, Koa, Fastify |
 | Go | `go.mod` | Gin, Echo, Fiber, Chi, Gorilla/mux |
 
-The analyzer infers dependencies like PostgreSQL, Redis, worker queues, object storage and MongoDB. Offline planning creates defaults for PostgreSQL, MySQL, MongoDB and Redis when inferred. It does not guess worker commands or cloud resources; use a model backend or edit the plan for those. Application commands and environment variable names are conventions that may need adjusting.
+The analyzer infers dependencies like PostgreSQL, Redis, worker queues, object storage and MongoDB. Offline planning creates defaults for PostgreSQL, MySQL, MongoDB and Redis when inferred. For Node.js projects, it prefers a declared `scripts.start` in `package.json` over a guessed source entrypoint, so the generated container can start compiled code or use the project's intended startup flags. It does not guess worker commands or cloud resources; use a model backend or edit the plan for those. Application commands and environment variable names are conventions that may need adjusting.
 
 ---
 

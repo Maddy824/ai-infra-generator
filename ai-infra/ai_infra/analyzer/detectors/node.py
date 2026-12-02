@@ -64,6 +64,8 @@ class NodeDetector(BaseDetector):
         dep_names = list(all_deps.keys())
         framework = self._detect_framework(dep_names)
         entrypoint = self._detect_entrypoint(repo_path, pkg)
+        scripts = pkg.get("scripts")
+        start = scripts.get("start") if isinstance(scripts, dict) else None
         detected_port = self._detect_port(repo_path, entrypoint)
         inferred = self._infer_services(dep_names)
         infra_files = check_existing_infra(repo_path)
@@ -71,6 +73,7 @@ class NodeDetector(BaseDetector):
             "language": "node",
             "framework": framework,
             "entrypoint": entrypoint,
+            "has_start_script": isinstance(start, str) and bool(start.strip()),
             "detected_port": detected_port,
             "dependencies": {"raw": dep_names, "inferred_services": inferred},
             "existing_infra_files": infra_files,

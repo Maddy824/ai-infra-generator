@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 import yaml
 
@@ -77,6 +79,45 @@ def test_unknown_language_has_clear_error():
 def test_invalid_detected_port_falls_back_to_framework_default():
     model = build_offline_model({"language": "python", "framework": "flask", "detected_port": 99999})
     assert model.services[0].ports[0].container == 5000
+
+
+def test_node_start_script_takes_precedence_over_source_entrypoint(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/index.ts").write_text("app.listen(3000);\n")
+    (tmp_path / "package.json").write_text(json.dumps({
+        "main": "src/index.ts",
+        "dependencies": {"express": "^4.18.2"},
+        "scripts": {"build": "tsc", "start": "node dist/index.js"},
+    }))
+
+    analysis = analyze(tmp_path)
+    assert analysis["entrypoint"] == "src/index.ts"
+    assert analysis["has_start_script"] is True
+    model = build_offline_model(analysis)
+    assert model.services[0].entrypoint == "npm start"
+    assert model.services[0].ports[0].container == 3000
+
+    Generator(tmp_path).generate(model, target="compose")
+    dockerfile = (tmp_path / "Dockerfile.web").read_text()
+    assert "RUN npm run build --if-present" in dockerfile
+    assert "CMD npm start\n" in dockerfile
+    assert "CMD node src/index.ts" not in dockerfile
+
+
+@pytest.mark.parametrize("scripts", [None, {}, {"start": "  "}, {"start": 123}, "start"])
+def test_node_without_valid_start_script_uses_detected_entrypoint(express_app_dir, scripts):
+    package = express_app_dir / "package.json"
+    pkg = json.loads(package.read_text())
+    pkg["scripts"] = scripts
+    package.write_text(json.dumps(pkg))
+
+    analysis = analyze(express_app_dir)
+    assert analysis["has_start_script"] is False
+    assert build_offline_model(analysis).services[0].entrypoint == "node server.js"
+
+    # Older saved analyses do not have the new detector field.
+    analysis.pop("has_start_script")
+    assert build_offline_model(analysis).services[0].entrypoint == "node server.js"
 
 
 @pytest.mark.parametrize("name", ["2026", "true", "null", "yes", "on", "1e3"])

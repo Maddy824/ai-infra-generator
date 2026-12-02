@@ -1,0 +1,20 @@
+[
+  {
+    "path": ".gitignore",
+    "rule": "internal-host",
+    "sha256": "e52226005623e20d686114932869f6d46eb426a89257e6036f319cedc8fba58c",
+    "reason": "Environment-file ignore pattern, not a hostname."
+  },
+  {
+    "path": "ai-infra/tests/api/test_app.py",
+    "rule": "email",
+    "sha256": "704c2d5f93d388c99ad0f3bd2d87b96fef4931d0fdc7324f5bf2e1d9f3dd50df",
+    "reason": "Synthetic invalid Host-header fixture using the reserved test domain, not contact information."
+  },
+  {
+    "path": "ai-infra/tests/conftest.py",
+    "rule": "email",
+    "sha256": "153087ec43d805bdcd5b7a76036680db4a7b07276009487707b743a423978595",
+    "reason": "Escaped newline followed by a route decorator in a generated test source string, not contact information."
+  }
+]

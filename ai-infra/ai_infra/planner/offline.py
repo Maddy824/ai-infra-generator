@@ -31,7 +31,10 @@ def build_offline_model(analyzer_output: dict) -> InfraModel:
             command = f"python {shlex.quote(entrypoint or 'main.py')}"
     elif language == "node":
         image = "node:22-alpine"
-        command = "npm start" if framework in ("next", "nest") or not entrypoint else f"node {shlex.quote(entrypoint)}"
+        if analyzer_output.get("has_start_script") or framework in ("next", "nest") or not entrypoint:
+            command = "npm start"
+        else:
+            command = f"node {shlex.quote(entrypoint)}"
     elif language == "go":
         version = analyzer_output.get("go_version") or "1.23"
         if not re.fullmatch(r"\d+\.\d+(?:\.\d+)?", version):
