@@ -72,7 +72,7 @@ The [generated snapshot](examples/flask-postgres/generated/) is a copy of the of
 You can install the command without cloning (Python 3.11+ and git):
 
 ```bash
-pip install "git+https://github.com/Maddy824/ai-infra-generator@v0.1.0#subdirectory=ai-infra"
+pip install "git+https://github.com/Maddy824/ai-infra-generator@v0.2.0#subdirectory=ai-infra"
 ai-infra run path/to/your-repo --offline
 ```
 

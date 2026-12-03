@@ -25,7 +25,7 @@ from ai_infra.generator.generator import TARGETS
 app = FastAPI(
     title="ai-infra API",
     description="AI Infrastructure Generator API",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 _LOCAL_HOST = r"(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?"
