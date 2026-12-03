@@ -67,6 +67,12 @@ class GoDetector(BaseDetector):
             "dependencies": {
                 "raw": [f"{mod}@{ver}" for mod, ver in raw_deps],
                 "inferred_services": inferred,
+                "evidence": [
+                    {"service": service, "file": "go.mod",
+                     "dependency": dep if re.fullmatch(re.escape(prefix) + r"(?:/v[0-9]{1,3})?", dep) else prefix + "/*"}
+                    for dep in dep_paths for prefix, service in _DEP_SERVICE_MAP.items()
+                    if dep == prefix or dep.startswith(prefix + "/")
+                ],
             },
             "existing_infra_files": infra_files,
         }

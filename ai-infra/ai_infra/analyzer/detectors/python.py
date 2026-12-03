@@ -85,7 +85,8 @@ class PythonDetector(BaseDetector):
         if not self.matches(repo_path):
             return None
 
-        raw_deps = self._collect_deps(repo_path)
+        sources = self._collect_deps(repo_path)
+        raw_deps = [dep for _, dep in sources]
         dep_names = [_strip_version(d) for d in raw_deps]
 
         framework = self._detect_framework(dep_names)
@@ -102,15 +103,16 @@ class PythonDetector(BaseDetector):
             "dependencies": {
                 "raw": raw_deps,
                 "inferred_services": inferred,
+                "evidence": self._evidence(sources, dep_names),
             },
             "existing_infra_files": infra_files,
         }
 
     # -- Internal helpers ------------------------------------------------------
 
-    def _collect_deps(self, repo_path: Path) -> list[str]:
+    def _collect_deps(self, repo_path: Path) -> list[tuple[str, str]]:
         """Gather dependencies from requirements.txt and/or pyproject.toml."""
-        deps: list[str] = []
+        deps: list[tuple[str, str]] = []
 
         # requirements.txt
         req_txt = safe_read(repo_path, repo_path / "requirements.txt")
@@ -119,7 +121,7 @@ class PythonDetector(BaseDetector):
                 line = line.strip()
                 if not line or line.startswith("#") or line.startswith("-"):
                     continue
-                deps.append(line)
+                deps.append(("requirements.txt", line))
 
         # pyproject.toml [project.dependencies]
         pyproject_path = repo_path / "pyproject.toml"
@@ -131,7 +133,7 @@ class PythonDetector(BaseDetector):
                 data = tomllib.loads(pyproject_txt)
                 project_deps = data.get("project", {}).get("dependencies", [])
                 if isinstance(project_deps, list):
-                    deps.extend(project_deps)
+                    deps.extend(("pyproject.toml", dep) for dep in project_deps if isinstance(dep, str))
             except Exception:  # noqa: BLE001
                 pass
 
@@ -190,3 +192,17 @@ class PythonDetector(BaseDetector):
 
         # If sqlalchemy is present but no specific driver was found, don't assume
         return sorted(services)
+
+    @staticmethod
+    def _evidence(sources: list[tuple[str, str]], dep_names: list[str]) -> list[dict]:
+        evidence = []
+        for file, raw in sources:
+            dep = _strip_version(raw)
+            for service in PythonDetector._infer_services([dep, "sqlalchemy"] if "sqlalchemy" in dep_names else [dep]):
+                evidence.append({"service": service, "file": file, "dependency": dep})
+                if dep in _SQLALCHEMY_DRIVER_MAP and "sqlalchemy" in dep_names:
+                    evidence.extend(
+                        {"service": service, "file": source, "dependency": "sqlalchemy"}
+                        for source, value in sources if _strip_version(value) == "sqlalchemy"
+                    )
+        return evidence

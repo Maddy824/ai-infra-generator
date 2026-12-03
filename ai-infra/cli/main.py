@@ -173,6 +173,69 @@ def generate(
     _report_generated(files, gen.skipped, target, repo)
 
 
+@app.command()
+def check(
+    repo: Path = _repo_arg(),
+    offline: bool = typer.Option(False, "--offline", help="Check a fresh offline plan instead of the saved model."),
+) -> None:
+    """Check model consistency without generating or deploying files."""
+    from ai_infra.models.infra_model import InfraModel
+    from ai_infra.validation import STATIC_NOTICE, check_model
+
+    console.print(STATIC_NOTICE)
+    try:
+        if offline:
+            from ai_infra.analyzer.core import inspect_repository
+            from ai_infra.planner.offline import build_offline_model
+
+            model = build_offline_model(inspect_repository(repo))
+        else:
+            model = InfraModel.load(repo)
+    except (OSError, ValueError, RuntimeError):
+        console.print("MODEL_INVALID: Cannot load or build a valid model. Check the repository and plan.")
+        raise typer.Exit(1) from None
+    findings = check_model(model)
+    for finding in findings:
+        console.print(
+            f"{finding.severity.upper()} {finding.code} [{finding.service}.{finding.field}] {finding.message}",
+            markup=False, highlight=False,
+        )
+    errors = sum(f.severity == "error" for f in findings)
+    console.print(f"{errors} error(s), {len(findings) - errors} warning(s)")
+    if errors:
+        raise typer.Exit(1)
+
+
+@app.command()
+def explore(
+    repo: Path = _repo_arg(),
+    output: Path = typer.Option(..., "--output", "-o", help="New HTML report file.", dir_okay=False),
+    offline: bool = typer.Option(False, "--offline", help="Preview a fresh offline plan instead of the saved model."),
+) -> None:
+    """Export an offline, metadata-only topology and consistency report."""
+    from ai_infra.analyzer.core import inspect_repository
+    from ai_infra.models.infra_model import InfraModel
+    from ai_infra.planner.offline import build_offline_model
+    from ai_infra.report import build_scenario, render_report
+    from ai_infra.validation import STATIC_NOTICE
+
+    try:
+        analysis = inspect_repository(repo)
+        model = build_offline_model(analysis) if offline else InfraModel.load(repo)
+        scenario = build_scenario(
+            model, analysis, title="Offline preview" if offline else "Saved model",
+            offline=offline, note="Current manifest evidence; no environment values are included.",
+        )
+        html = render_report([scenario])
+        with output.open("x", encoding="utf-8") as handle:
+            handle.write(html)
+    except (OSError, ValueError, RuntimeError):
+        console.print("Cannot export report. Check the project/model and choose a new output path.")
+        raise typer.Exit(1) from None
+    console.print(STATIC_NOTICE)
+    console.print("Explorer exported.")
+
+
 # ---------------------------------------------------------------------------
 # fix
 # ---------------------------------------------------------------------------

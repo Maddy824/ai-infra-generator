@@ -63,12 +63,13 @@ def _merge_results(results: list[dict]) -> dict:
         "framework": None,
         "entrypoint": None,
         "detected_port": None,
-        "dependencies": {"raw": [], "inferred_services": []},
+        "dependencies": {"raw": [], "inferred_services": [], "evidence": []},
         "existing_infra_files": [],
     }
     seen_raw: set[str] = set()
     all_services: set[str] = set()
     all_infra: set[str] = set()
+    evidence: set[tuple[str, str, str]] = set()
     first_value_keys = ("language", "framework", "entrypoint", "detected_port")
     for result in results:
         for key in first_value_keys:
@@ -81,17 +82,24 @@ def _merge_results(results: list[dict]) -> dict:
                 merged["dependencies"]["raw"].append(dep)
         for svc in deps.get("inferred_services", []):
             all_services.add(svc)
+        for row in deps.get("evidence", []):
+            evidence.add((row["service"], row["file"], row["dependency"]))
         for f in result.get("existing_infra_files", []):
             all_infra.add(f)
         for key, value in result.items():
             if key not in merged and key not in ("dependencies", "existing_infra_files"):
                 merged[key] = value
     merged["dependencies"]["inferred_services"] = sorted(all_services)
+    merged["dependencies"]["evidence"] = [
+        {"service": service, "file": file, "dependency": dependency}
+        for service, file, dependency in sorted(evidence)
+    ]
     merged["existing_infra_files"] = sorted(all_infra)
     return merged
 
 
-def analyze(repo_path: Path) -> dict:
+def inspect_repository(repo_path: Path) -> dict:
+    """Analyze without writing project state."""
     repo_path = Path(repo_path).resolve()
     detectors = _discover_detectors()
     logger.debug("Discovered %d detector(s): %s", len(detectors), [type(d).__name__ for d in detectors])
@@ -116,7 +124,7 @@ def analyze(repo_path: Path) -> dict:
         merged = {
             "language": None, "framework": None, "entrypoint": None,
             "detected_port": None,
-            "dependencies": {"raw": [], "inferred_services": []},
+            "dependencies": {"raw": [], "inferred_services": [], "evidence": []},
             "existing_infra_files": [],
         }
     dockerfile_info = _extract_dockerfile_info(repo_path)
@@ -125,6 +133,11 @@ def analyze(repo_path: Path) -> dict:
         if merged["detected_port"] is None and "port" in dockerfile_info:
             merged["detected_port"] = dockerfile_info["port"]
     merged["project_name"] = repo_path.name
+    return merged
+
+
+def analyze(repo_path: Path) -> dict:
+    merged = inspect_repository(repo_path)
     state = StateManager(repo_path)
     state.init_state_dir()
     state.write_analyzer_output(merged)

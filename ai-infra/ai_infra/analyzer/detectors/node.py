@@ -75,7 +75,14 @@ class NodeDetector(BaseDetector):
             "entrypoint": entrypoint,
             "has_start_script": isinstance(start, str) and bool(start.strip()),
             "detected_port": detected_port,
-            "dependencies": {"raw": dep_names, "inferred_services": inferred},
+            "dependencies": {
+                "raw": dep_names, "inferred_services": inferred,
+                "evidence": [
+                    {"service": service, "file": "package.json",
+                     "dependency": dep if dep in _DEP_SERVICE_MAP else "@aws-sdk/*"}
+                    for dep in dep_names for service in self._infer_services([dep])
+                ],
+            },
             "existing_infra_files": infra_files,
         }
 

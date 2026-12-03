@@ -4,6 +4,25 @@
 
 Generate Docker, Compose, Kubernetes and other infrastructure configs from a repository, with offline defaults or a model-backed plan.
 
+## Explore before deploying
+
+![Infrastructure explorer showing a broken setup with a missing dependency](examples/explorer.png)
+
+Open [the standalone infrastructure explorer](examples/demo.html) in a browser (download the file and open it locally if viewing this README online). Switch between the fictional bundled Flask/PostgreSQL example and its deliberately broken copy, then select a service to see its dependencies, manifest evidence, assumptions and check findings. No installation, internet connection or accounts are needed for the HTML.
+
+After installing the CLI below, try a fresh, read-only offline preview:
+
+```bash
+ai-infra check examples/flask-postgres --offline
+ai-infra explore examples/flask-postgres --offline --output explorer.html
+```
+
+Open `explorer.html` locally. Omit `--offline` to check or explore a saved plan for your own project. The checker returns a non-zero exit code for errors, with stable codes: `DEPENDENCY_MISSING`, `DEPENDENCY_CYCLE`, `PORT_MISMATCH`, `PORT_CLASH`, `ENV_REFERENCE`, and `SERVICE_DEFINITION`. Missing or invalid models report `MODEL_INVALID`. External environment and secret values are not inspected; generated placeholders are warnings (`ENV_PLACEHOLDER`).
+
+**Static checks are not a deployment test.** These checks cover the model and known Compose/Kubernetes rendering rules, not existing or hand-edited manifests, actual listening ports, connectivity, image builds or cluster readiness. The explorer exports allowlisted dependency and topology metadata, not file contents, commands or environment values. Dependency matches suggest a service; its image, sizing and other offline defaults are planner choices, not discovered runtime settings. Prefix-only matches are shown with an asterisk, and inferred services unsupported by the offline planner are listed separately. Saved-model reports show current manifest evidence, not historical plan provenance.
+
+Verify the bundled HTML against the engine with `python examples/regenerate_explorer.py --check`; regenerate it with `python examples/regenerate_explorer.py`.
+
 ## Quickstart
 
 **Requirements:** Python 3.11+, pip, and a checkout of this repository for the bundled example. No model, API key, Docker daemon, or cluster is needed for offline generation.
