@@ -6,17 +6,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Infrastructure explorer</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f5f0;--panel:#fff;--ink:#192b2b;--muted:#516563;--line:#cad4cc;--accent:#08776c;--soft:#e4f3ed;--bad:#9f302c;--bad-bg:#fff0ed;--warn:#775000;--warn-bg:#fff4d8}
+:root{color-scheme:light dark;--bg:#f4f5f0;--panel:#fff;--ink:#192b2b;--muted:#516563;--line:#cad4cc;--accent:#086b61;--soft:#e4f3ed;--bad:#9f302c;--bad-bg:#fff0ed;--warn:#775000;--warn-bg:#fff4d8}
 @media(prefers-color-scheme:dark){:root{--bg:#121d1e;--panel:#1b292a;--ink:#edf3ec;--muted:#afc1bb;--line:#3b5353;--accent:#63d5c0;--soft:#223f39;--bad:#ffa89d;--bad-bg:#482a2b;--warn:#f4cb7d;--warn-bg:#433922}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:32px clamp(16px,4vw,52px) 48px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.055em;line-height:1.06;margin:12px 0}h2{font-size:20px;letter-spacing:-.025em}h3{font-size:14px;margin-bottom:8px}p{color:var(--muted)}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.eyebrow,.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;color:var(--accent)}.head{border-bottom:1px solid var(--line);padding-bottom:24px}.head p{max-width:720px}.notice{display:inline-block;margin-top:14px;color:var(--muted);font-size:13px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}.tabs button{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:10px 16px;font-weight:650}.scenario{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.counts{display:flex;gap:8px;flex-wrap:wrap}.badge{font-size:13px;font-weight:700;padding:5px 9px;border-radius:5px;background:var(--soft);color:var(--accent)}.error{background:var(--bad-bg);color:var(--bad)}.warning{background:var(--warn-bg);color:var(--warn)}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:22px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.graph{position:relative;isolation:isolate;padding:28px 12px;min-height:220px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 62px;align-items:center;align-content:center;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:8px}#lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.node{text-align:left;min-width:0;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 2px 5px #0001}.node strong{display:block;font-size:19px;line-height:1.2;margin:7px 0}.node small{display:block;color:var(--muted)}.node[data-kind=missing]{border:2px dashed var(--bad)}.node[data-error=true]{border-color:var(--bad)}.node[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:3px}.legend{font-size:13px;margin-top:12px}.edge-list{margin:12px 0 0;padding-left:20px;color:var(--muted);overflow-wrap:anywhere}.section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.section ul{margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}.section li+li{margin-top:7px}.fact{padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);overflow-wrap:anywhere}.fact+.fact{margin-top:8px}.fact strong{display:block}.finding{padding:12px;border-radius:6px;margin-top:8px;overflow-wrap:anywhere}.finding strong{font-size:12px;letter-spacing:.02em;display:block}.finding p{color:inherit;margin-top:4px}.muted{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.details-title{overflow-wrap:anywhere;font-size:28px}.foot{margin-top:24px;font-size:13px;color:var(--muted)}@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:480px){main{padding-top:22px}.panel{padding:15px}.graph{grid-template-columns:1fr;gap:38px;padding:20px 26px}.node{min-height:88px}.scenario{gap:8px}.tabs button{flex:1}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}main{max-width:1260px;margin:auto;padding:32px clamp(16px,4vw,52px) 48px}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.055em;line-height:1.06;margin:12px 0}h2{font-size:20px;letter-spacing:-.025em}h3{font-size:14px;margin-bottom:8px}p{color:var(--muted)}button{font:inherit;font-variant-numeric:inherit;color:inherit;cursor:pointer}:where(button,a,select,input,summary,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:4px}::selection{background:var(--accent);color:var(--panel)}button{min-height:44px}button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.node-type,.detail-type{font-size:14px;color:var(--muted)}.head{border-bottom:1px solid var(--line);padding-bottom:24px}.head p{max-width:720px}.notice{display:inline-block;margin-top:14px;color:var(--muted);font-size:14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}.tabs button{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:10px 16px;font-weight:650}.scenario{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.counts{display:flex;gap:8px;flex-wrap:wrap}.badge{font-size:14px;font-weight:700;padding:8px 9px;border-radius:5px;background:var(--soft);color:var(--accent)}.error{background:var(--bad-bg);color:var(--bad)}.warning{background:var(--warn-bg);color:var(--warn)}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:22px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}.graph{position:relative;isolation:isolate;padding:28px 12px;min-height:220px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 62px;align-items:center;align-content:center;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:8px}#lines{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}.node{text-align:left;min-width:0;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;box-shadow:0 2px 5px #0001}.node strong{display:block;font-size:19px;line-height:1.2;margin:7px 0}.node small{display:block;font-size:14px;color:var(--muted)}.node[data-kind=missing]{border:2px dashed var(--bad)}.node[data-error=true]{border-color:var(--bad)}.node[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.legend{font-size:14px;margin-top:12px}.edge-list{margin:12px 0 0;padding-left:20px;color:var(--muted);overflow-wrap:anywhere}.section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.section ul{margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}.section li+li{margin-top:7px}.fact{padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--soft);overflow-wrap:anywhere}.fact+.fact{margin-top:8px}.fact strong{display:block}.finding{padding:12px;border-radius:6px;margin-top:8px;overflow-wrap:anywhere}.finding strong{font-size:14px;display:block}.finding p{color:inherit;margin-top:4px}.muted{font-size:14px;color:var(--muted);overflow-wrap:anywhere}.details-title{overflow-wrap:anywhere;font-size:28px}.foot{margin-top:24px;font-size:14px;color:var(--muted)}@media(max-width:850px){.layout{grid-template-columns:1fr}}@media(max-width:480px){main{padding-top:22px}.panel{padding:15px}.graph{grid-template-columns:1fr;gap:38px;padding:20px 26px}.node{min-height:88px}.scenario{gap:8px}.tabs button{flex:1 1 auto}.panel-head{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <main>
 <header class="head">
-<div class="eyebrow">Architecture / consistency report</div>
 <h1>Infrastructure explorer</h1>
-<p>Follow the dependencies, trace the evidence, and find inconsistencies before generating or deploying infrastructure.</p>
+<p>Inspect service architecture, dependency evidence and consistency findings before generating or deploying infrastructure.</p>
 <span class="notice">Static checks are not a deployment test. No containers or cluster are contacted.</span>
 </header>
 <nav class="tabs" id="scenarios" aria-label="Select scenario"></nav>
@@ -30,7 +29,7 @@
 <div class="section" id="unmodeled" hidden><h3>Inferred but not modeled</h3><ul id="unmodeled-list"></ul></div>
 </section>
 <section class="panel" id="detail" aria-labelledby="detail-title">
-<div class="kicker" id="detail-type"></div><h2 class="details-title" id="detail-title" aria-live="polite"></h2>
+<h2 class="details-title" id="detail-title" aria-live="polite"></h2><p class="detail-type" id="detail-type"></p>
 <div class="section"><h3>Consistency findings</h3><div id="findings"></div></div>
 <div class="section"><h3>Dependency evidence</h3><p class="muted">Manifest matches are detected facts; the service need is inferred, not proven. An asterisk indicates an allowlisted dependency prefix.</p><div id="evidence"></div></div>
 <div class="section"><h3>Model settings &amp; assumptions</h3><ul id="settings"></ul></div>
@@ -56,16 +55,16 @@ function selectNode(id){
  if(!node.findings.length)$("findings").append(el("p","No findings for this node.","muted"));
  for(const f of node.findings){
    const box=el("div",undefined,"finding "+f.severity);
-   box.append(el("strong",f.severity.toUpperCase()+" · "+f.code),el("p",f.field+" — "+f.message));$("findings").append(box);
+   box.append(el("strong",f.severity[0].toUpperCase()+f.severity.slice(1)+": "+f.code),el("p",f.field+": "+f.message));$("findings").append(box);
  }
  $("evidence").replaceChildren();
  if(!node.evidence.length)$("evidence").append(el("p","No mapped dependency evidence for this node.","muted"));
  for(const fact of node.evidence){
    const box=el("div",undefined,"fact");
-   box.append(el("strong",fact.file),el("span",fact.dependency+" → inferred "+node.name));$("evidence").append(box);
+   box.append(el("strong",fact.file),el("span",fact.dependency+" suggests a need for "+node.name));$("evidence").append(box);
  }
  $("settings").replaceChildren();
- for(const p of node.ports)$("settings").append(el("li","Container "+p.container+"/"+p.protocol+" · "+(p.host===null?"internal only":"host "+p.host+" ("+p.binding+")")));
+ for(const p of node.ports)$("settings").append(el("li","Container "+p.container+"/"+p.protocol+", "+(p.host===null?"internal only":"host "+p.host+" ("+p.binding+")")));
  if(node.replicas!==null)$("settings").append(el("li","Replicas: "+node.replicas));
  for(const item of node.assumptions)$("settings").append(el("li",item));
 }
@@ -82,6 +81,11 @@ function drawLines(){
      const forward=b.left>a.left, x=(forward?a.right:a.left)-rect.left,y=a.top+a.height/2-rect.top;
      const tx=(forward?b.left-5:b.right+5)-rect.left,ty=b.top+b.height/2-rect.top,m=(x+tx)/2;
      d="M "+x+" "+y+" C "+m+" "+y+" "+m+" "+ty+" "+tx+" "+ty;
+   }else if([...buttons.values()].some(other=>{const o=other.getBoundingClientRect();
+     return o.top>=Math.min(a.bottom,b.bottom)&&o.bottom<=Math.max(a.top,b.top)&&o.left<a.left+a.width/2&&o.right>a.left+a.width/2;})){
+     // A node sits between the two ends: go round it through the side gutter.
+     const x=a.left-rect.left,y=a.top+a.height/2-rect.top,tx=b.left-rect.left-5,ty=b.top+b.height/2-rect.top,g=Math.min(x,tx)-18;
+     d="M "+x+" "+y+" C "+g+" "+y+" "+g+" "+y+" "+g+" "+(y+(ty>y?18:-18))+" L "+g+" "+(ty-(ty>y?18:-18))+" C "+g+" "+ty+" "+g+" "+ty+" "+tx+" "+ty;
    }else{
      const forward=b.top>a.top,x=a.left+a.width/2-rect.left,y=(forward?a.bottom:a.top)-rect.top;
      const tx=b.left+b.width/2-rect.left,ty=(forward?b.top-5:b.bottom+5)-rect.top,m=(y+ty)/2;
@@ -102,14 +106,14 @@ function showScenario(index){
  for(const n of s.nodes){
    const b=el("button",undefined,"node");b.type="button";b.dataset.kind=n.type;b.setAttribute("aria-controls","detail");
    const errors=n.findings.filter(f=>f.severity==="error").length;b.dataset.error=String(errors>0);
-   b.append(el("span",n.type,"kicker"),el("strong",n.name),el("small",n.type==="missing"?"Not defined":n.ports.map(p=>p.container+"/"+p.protocol).join(", ")||"No declared ports"),el("small",errors?errors+" error(s)":"Select to inspect"));
+   b.append(el("strong",n.name),el("span",n.type,"node-type"),el("small",n.type==="missing"?"Not defined":n.ports.map(p=>p.container+"/"+p.protocol).join(", ")||"No declared ports"),el("small",errors?errors+" error(s)":"Select to inspect"));
    b.addEventListener("click",()=>selectNode(n.id));buttons.set(n.id,b);$("graph").append(b);
  }
  $("edges").replaceChildren();
  for(const edge of s.edges){const from=s.nodes.find(n=>n.id===edge.from),to=s.nodes.find(n=>n.id===edge.to);$("edges").append(el("li",from.name+" depends on "+to.name));}
  if(!s.edges.length)$("edges").append(el("li","No declared dependencies."));
  $("unmodeled").hidden=!s.unmodeled.length;$("unmodeled-list").replaceChildren();
- for(const row of s.unmodeled)$("unmodeled-list").append(el("li",row.file+" · "+row.dependency+" → "+row.service));
+ for(const row of s.unmodeled)$("unmodeled-list").append(el("li",row.file+": "+row.dependency+" suggests a need for "+row.service));
  selectNode(s.nodes[0].id);requestAnimationFrame(drawLines);
 }
 scenarios.forEach((s,i)=>{const b=el("button",s.title);b.type="button";b.addEventListener("click",()=>showScenario(i));$("scenarios").append(b);});
